@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Space Designer | DeskDock Future{% endblock %}
+{% block content %}
+<section class="designer">
+  <div class="designer-heading">
+    <div><div class="eyebrow">INTERACTIVE SPACE DESIGNER</div><h1>Build your own studio</h1>
+      <p>Start with an empty room. Pick products, move them around and try different layouts.</p></div>
+    <div class="designer-actions">
+      <button type="button" id="layout-save">Save layout</button>
+      <button type="button" id="layout-load">Load saved</button>
+      <button type="button" id="layout-export">Export</button>
+      <button type="button" id="layout-import">Import</button>
+      <input id="layout-file" type="file" accept=".json,application/json" hidden>
+    </div>
+  </div>
+  <div class="designer-layout">
+    <aside class="designer-library">
+      <div class="library-heading"><strong>Product library</strong><small>Drag an item into the room or select +</small></div>
+      <input type="search" id="library-search" placeholder="Search products" aria-label="Search product library">
+      <select id="library-category" aria-label="Filter product category"><option value="">All categories</option></select>
+      <div id="library-items" class="library-items"></div>
+    </aside>
+    <div class="designer-stage">
+      <div class="stage-toolbar">
+        <label>Room size <select id="room-size"><option value="small">Small</option><option value="medium" selected>Medium</option><option value="large">Large</option></select></label>
+        <button type="button" id="view-toggle" aria-pressed="false">Top view</button>
+        <button type="button" id="camera-reset">Reset camera</button>
+        <button type="button" id="undo-layout" disabled>Undo</button>
+        <button type="button" id="room-clear">Empty room</button>
+      </div>
+      <div id="room-canvas" class="room-canvas" tabindex="0" aria-label="3D room. Select products from the library, drag to move them, or use the controls below.">
+        <div class="room-badge">3D ROOM <span id="room-dimensions"></span></div>
+        <div id="room-empty-hint" class="room-empty-hint">Your room is empty · Add a product from the library</div>
+      </div>
+      <div class="stage-inspector">
+        <div><strong id="selection-name">No item selected</strong><small id="selection-help">Select an item to move or rotate it.</small></div>
+        <div class="inspector-actions">
+          <button type="button" id="rotate-left" disabled aria-label="Rotate left">↶ 15°</button>
+          <button type="button" id="rotate-right" disabled aria-label="Rotate right">↷ 15°</button>
+          <button type="button" id="duplicate-item" disabled>Duplicate</button>
+          <button type="button" id="remove-item" disabled>Remove</button>
+        </div>
+      </div>
+      <p id="designer-status" class="designer-status" role="status" aria-live="polite">Drag empty space to orbit. Scroll to zoom. Drag an item to move it.</p>
+      <div class="designer-total"><span id="item-count">0 items</span><strong id="room-total">0.00 EGP</strong></div>
+    </div>
+  </div>
+</section>
+<script type="application/json" id="workspace-catalog">{{ catalog|tojson }}</script>
+<script type="module" src="{{ url_for('static', filename='workspace.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% for o in orders %}
+  <section class="panel order">
+    <div class="section-head"><h3>Order #{{ o.id }}</h3><span class="badge">{{ o.status }}</span></div>
+    <p class="muted">{{ o.created_at }} · {{ o.customer }} · {{ o.payment_method }}</p>
+    {% if page == 'manage-orders' %}<p class="muted">{{ o.shipping_address }} {{ o.shipping_city }} · {{ o.delivery_method }}
+      {% if o.contact_phone %} · {{ o.contact_phone }}{% endif %}</p>{% endif %}
+    {% for i in o['items'] %}
+      <div class="item-row"><span>{{ i.name }} × {{ i.quantity }}</span><span>{{ (i.quantity * i.unit_price)|money }}</span></div>
+    {% endfor %}
+    <p class="muted">Discount {{ o.discount_amount|money }} {% if o.code %}({{ o.code }}){% endif %}</p>
+    {% if o.shipping_fee %}<p class="muted">Delivery {{ o.shipping_fee|money }}</p>{% endif %}
+    <strong>Total {{ (o.gross - o.discount_amount + o.shipping_fee)|money }}</strong>
+    {% if o.events %}
+    <div class="order-timeline">{% for event in o.events %}
+      <span><i></i>{{ event.status|title }} <small>{{ event.created_at.strftime('%d %b') }}</small></span>
+    {% endfor %}</div>
+    {% endif %}
+    {% if page == 'manage-orders' and o.status != 'delivered' %}
+      <form method="post" action="{{ url_for('action', action='ship') }}">
+        {{ fields('manage-orders', o.id) }}
+        <button>{{ 'Mark shipped' if o.status == 'placed' else 'Mark delivered' }}</button>
+      </form>
+    {% endif %}
+  </section>
+{% else %}<p>No orders yet.</p>{% endfor %}

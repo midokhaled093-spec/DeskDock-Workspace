@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, fields, art, card, save_button with context %}
+{% block title %}{{ product.name }} | DeskDock Future{% endblock %}
+{% block content %}
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="{{ url_for('show', page='catalog') }}">Studio market</a><span> / </span>
+  <a href="{{ url_for('show', page='catalog', category=product.category_id) }}#collection">{{ product.category }}</a>
+  <span> / </span><strong>{{ product.name }}</strong>
+</nav>
+<section class="product-detail">
+  <div class="detail-art">{{ art(product) }}<div class="detail-save">{{ save_button(product, 'product') }}</div>
+    {% if product.photo_path %}<button type="button" class="photo-expand" data-photo-open>Expand image ↗</button>
+    <dialog class="photo-dialog"><button type="button" data-photo-close aria-label="Close photo">×</button>
+      <img src="{{ url_for('static', filename=product.photo_path) }}" alt="Image of {{ product.name }}">
+    </dialog>
+    <button type="button" class="view-3d" data-view-3d>View in 3D ↗</button>
+    <dialog class="model-dialog" data-category="{{ product.category }}" data-variant="{{ variant }}">
+      <div class="model-heading"><strong>{{ product.name }} · 3D preview</strong>
+        <button type="button" data-model-close aria-label="Close 3D preview">×</button></div>
+      <div class="model-stage"></div><p>Drag to rotate · Scroll to zoom</p>
+    </dialog>{% endif %}
+  </div>
+  <div class="detail-copy">
+    <div class="eyebrow">{{ product.brand or 'DeskDock Future' }} · {{ product.category }}</div>
+    <h1>{{ product.name }}</h1>
+    <div class="rating detail-rating">{% if product.review_count %}<span class="star">★</span>
+      <strong>{{ '%.1f'|format(product.rating) }}</strong> · {{ product.review_count }} reviews
+      {% else %}New to the collection{% endif %}</div>
+    <p class="detail-description">{{ product.description }}</p>
+    <div class="detail-price">{{ product.price|money }}</div>
+    <div class="availability {{ 'unavailable' if not product.stock }}"><i></i>
+      {{ (product.stock|string ~ ' available in stock') if product.stock else 'Currently sold out' }}</div>
+    {% if product.stock and (not me or me.role == 'customer') %}
+    <form class="detail-buy" method="post" action="{{ url_for('action', action='add-cart') }}" data-live="add">
+      {{ fields('product', product.id) }}
+      <div class="quantity-control"><button type="button" data-step="-1" aria-label="Decrease quantity">−</button>
+        <input name="quantity" type="number" min="1" max="{{ product.stock }}" value="1" aria-label="Quantity">
+        <button type="button" data-step="1" aria-label="Increase quantity">+</button></div>
+      <button class="button large">{{ icon('cart') }} Add to cart</button>
+    </form>
+    {% endif %}
+    <div class="detail-perks"><span>{{ icon('truck') }} Delivery options</span><span>{{ icon('box') }} Studio pickup</span></div>
+    <a class="designer-product-link" href="{{ url_for('workspace', product=product.id) }}">Place in your 3D space {{ icon('arrow', 17) }}</a>
+    <p class="photo-note">{{ 'Product photograph' if product.photo_path and product.photo_path.startswith('uploads/') else 'Original studio render · Product appearance is illustrative.' }}</p>
+    {% if product.reference_path %}<details class="reference-photo"><summary>View reference photograph</summary>
+      <img src="{{ url_for('static', filename=product.reference_path) }}" alt="{{ product.photo_title }}">
+    </details><p class="photo-note">Reference photo by {{ product.photo_creator }} ·
+      <a href="{{ product.photo_source }}" target="_blank" rel="noopener">Source</a> ·
+      <a href="{{ product.photo_license_url }}" target="_blank" rel="noopener">{{ product.photo_license }}</a></p>{% endif %}
+    {% if specs %}<dl class="spec-list">{% for spec in specs %}<div><dt>{{ spec.spec_name }}</dt><dd>{{ spec.spec_value }}</dd></div>{% endfor %}</dl>{% endif %}
+  </div>
+</section>
+<section class="section-block">
+  <div class="section-heading"><div><div class="eyebrow">COMMUNITY NOTES</div><h2>Product reviews</h2></div></div>
+  <div class="reviews-layout">
+    <div>{% for r in reviews %}<article class="review-card"><div class="star">{{ '★' * r.rating }}{{ '☆' * (5-r.rating) }}</div>
+      <strong>{{ r.name }}</strong><p>{{ r.review_text }}</p><small>{{ r.created_at.strftime('%d %b %Y') }}</small></article>
+      {% else %}<p class="muted">No reviews yet.</p>{% endfor %}</div>
+    {% if me and me.role == 'customer' %}
+    <form class="panel stack" method="post" action="{{ url_for('action', action='review') }}">
+      {{ fields('product', product.id) }}<h3>Write a review</h3>
+      <label>Rating<select name="rating">{% for n in [5,4,3,2,1] %}<option value="{{ n }}">{{ n }} stars</option>{% endfor %}</select></label>
+      <label>Your review<textarea name="comment" maxlength="600" required></textarea></label>
+      <button class="button">Save review</button>
+    </form>{% endif %}
+  </div>
+</section>
+{% if related %}<section class="section-block"><div class="section-heading"><div><div class="eyebrow">EXPLORE MORE</div><h2>Related products</h2></div></div>
+  <div class="product-grid">{% for p in related %}{{ card(p) }}{% endfor %}</div></section>{% endif %}
+{% endblock %}

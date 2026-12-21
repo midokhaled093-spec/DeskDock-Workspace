@@ -1,0 +1,20 @@
+<aside class="summary-panel">
+  <div class="eyebrow">YOUR ORDER</div><h2>Order summary</h2>
+  <div class="summary-lines">
+    <div><span>Subtotal</span><strong>{{ quote.gross|money }}</strong></div>
+    {% if quote.promo %}<div class="discount"><span>{{ quote.promo.code }} · Discount</span><strong>−{{ quote.discount|money }}</strong></div>{% endif %}
+    {% if page == 'checkout' %}<div><span>Delivery</span><strong id="shipping-fee">{{ quote.shipping|money }}</strong></div>{% endif %}
+  </div>
+  <form class="promo-form" method="post" action="{{ url_for('action', action='apply-promo') }}" data-live="refresh">
+    {{ fields(page) }}<label for="promo">Promo code</label>
+    <div><input id="promo" name="promo" placeholder="Enter code" maxlength="30" required value="{{ promo_code }}"><button class="button">Apply</button></div>
+  </form>
+  {% if promo_code %}
+  <form method="post" action="{{ url_for('action', action='clear-promo') }}" data-live="refresh">
+    {{ fields(page) }}<button class="link-button">Remove code</button>
+  </form>{% endif %}
+  <div class="summary-total"><span>{{ 'Total' if page == 'checkout' else 'Items total' }}</span>
+    <strong id="order-total" data-base="{{ quote.gross - quote.discount }}">{{ (quote.total if page == 'checkout' else quote.gross - quote.discount)|money }}</strong></div>
+  {% if page == 'cart' and items %}<a class="button large full" href="{{ url_for('show', page='checkout') }}">Continue to checkout {{ icon('arrow') }}</a>{% endif %}
+  <p class="summary-note">{{ 'Delivery is selected at checkout.' if page == 'cart' else 'Payment is simulated for this project.' }}</p>
+</aside>

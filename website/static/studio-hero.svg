@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" fill="none">
+<defs>
+  <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#41685b"/><stop offset="1" stop-color="#183e35"/></linearGradient>
+  <linearGradient id="wood" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#e6bd88"/><stop offset=".55" stop-color="#bd8959"/><stop offset="1" stop-color="#8f5e3d"/></linearGradient>
+  <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#91a69a"/><stop offset=".45" stop-color="#405c50"/><stop offset="1" stop-color="#233c33"/></linearGradient>
+  <linearGradient id="screen" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#d4dfaa"/><stop offset=".5" stop-color="#8db6a0"/><stop offset="1" stop-color="#5d8d7c"/></linearGradient>
+  <linearGradient id="ceramic" x1="0" y1="0" x2="1" y2=".7"><stop stop-color="#d8c4a0"/><stop offset=".5" stop-color="#9a8664"/><stop offset="1" stop-color="#72674e"/></linearGradient>
+  <radialGradient id="light"><stop stop-color="#d8d69c" stop-opacity=".24"/><stop offset="1" stop-color="#d8d69c" stop-opacity="0"/></radialGradient>
+  <filter id="shadow"><feGaussianBlur stdDeviation="11"/></filter>
+  <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" stroke="#b5c8aa" stroke-opacity=".1"/></pattern>
+</defs>
+<path d="M62 415V164C62 64 147 16 263 16h203c107 0 185 62 185 160v239z" fill="url(#wall)"/>
+<path d="M62 415V164C62 64 147 16 263 16h203c107 0 185 62 185 160v239z" fill="url(#grid)"/>
+<path d="M77 411V168C77 78 155 32 264 32h198c99 0 174 57 174 145v234" stroke="#a9b899" stroke-opacity=".32"/>
+<path d="M96 407V173c0-78 71-124 170-124h190c93 0 160 53 160 130v229" stroke="#a9b899" stroke-opacity=".2"/>
+<ellipse cx="370" cy="208" rx="300" ry="205" fill="url(#light)"/>
+<ellipse cx="390" cy="398" rx="310" ry="32" fill="#081d17" opacity=".55" filter="url(#shadow)"/>
+<!-- Desk and its front edge -->
+<path d="M77 302l379-97 249 113-391 111z" fill="url(#wood)" stroke="#e2ba89" stroke-opacity=".6"/>
+<path d="M77 302v16l237 118 391-113v-5L314 429z" fill="#795035"/>
+<path d="M90 303l224 108 373-103M117 300l205 99 341-95M146 292l183 94 313-88" stroke="#795236" stroke-opacity=".32" stroke-width="2"/>
+<path d="M105 332v77l18 9v-77m503-8v83l18-5v-83M316 433v24h16v-30" fill="url(#metal)"/>
+<!-- Monitor stand and screen -->
+<path d="M324 255l53-14 53 24-56 16z" fill="#263c32"/>
+<path d="M367 212l22-4v49l-19 6z" fill="url(#metal)"/>
+<path d="M225 86l261-23 13 11v147l-264 28-10-11z" fill="#263e34"/>
+<path d="M225 85l261-23v147l-261 28z" fill="#25392f" stroke="#8a9f88" stroke-width="2"/>
+<path d="M234 94l243-22v127l-243 26z" fill="url(#screen)"/>
+<path d="M234 179q60-56 121-42 62 14 122-43v105l-243 26z" fill="#719c83"/>
+<path d="M234 194q74-48 137-32 57 12 106-24v61l-243 26z" fill="#a6bd94"/>
+<path d="M234 211q61-29 126-23 63 6 117-23v34l-243 26z" fill="#d3d0a0"/>
+<path d="M350 218l15-2" stroke="#a4ae91" stroke-width="2" stroke-linecap="round"/>
+<!-- Desk lamp -->
+<ellipse cx="152" cy="295" rx="39" ry="12" fill="#35483a"/>
+<ellipse cx="152" cy="289" rx="39" ry="11" fill="url(#metal)"/>
+<path d="M151 285l-10-86 41-67" stroke="url(#metal)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="141" cy="199" r="7" fill="#a2ad91"/>
+<g transform="rotate(19 185 132)"><path d="M161 125q24-24 48 0l8 19-61 1z" fill="url(#metal)"/><ellipse cx="186" cy="145" rx="30" ry="7" fill="#e3d4a0"/><ellipse cx="186" cy="145" rx="22" ry="4" fill="#fff1b9"/></g>
+<!-- Keyboard and mouse -->
+<g transform="translate(232 312) skewX(-24) scale(1 .67)">
+  <rect x="0" y="9" width="190" height="68" rx="9" fill="#3e5144"/>
+  <rect width="190" height="68" rx="9" fill="#a4b298"/>
+  <g fill="#d5d8bb" stroke="#83967d" stroke-width="1">
+    <path d="M9 7h18v11H9zm22 0h18v11H31zm22 0h18v11H53zm22 0h18v11H75zm22 0h18v11H97zm22 0h18v11h-18zm22 0h18v11h-18zm22 0h18v11h-18z
+    M9 23h18v11H9zm22 0h18v11H31zm22 0h18v11H53zm22 0h18v11H75zm22 0h18v11H97zm22 0h18v11h-18zm22 0h18v11h-18zm22 0h18v11h-18z
+    M9 39h18v11H9zm22 0h18v11H31zm22 0h18v11H53zm22 0h18v11H75zm22 0h18v11H97zm22 0h18v11h-18zm22 0h40v11h-40z"/>
+    <rect x="49" y="54" width="91" height="9" rx="2"/>
+  </g>
+</g>
+<g transform="rotate(-15 459 314)"><path d="M444 298q17-12 31 0 13 12 6 29-9 13-26 8-17-9-11-37z" fill="url(#metal)"/><path d="M460 296v17m-17-5q18 8 36 0" stroke="#223b31" stroke-width="2"/><rect x="457" y="298" width="5" height="11" rx="2" fill="#bbc7a8"/></g>
+<!-- Planter -->
+<path d="M552 243l11 52q19 13 39-1l9-51z" fill="url(#ceramic)"/><ellipse cx="581" cy="243" rx="30" ry="9" fill="#b9a580"/><ellipse cx="581" cy="243" rx="24" ry="6" fill="#514e37"/>
+<g stroke="#829b69" stroke-width="3" stroke-linecap="round"><path d="M581 241q-1-50-19-76m19 76q13-50 37-71m-37 72q-5-61 7-96m-7 96q-20-40-45-48"/></g>
+<g fill="#8eaa73" stroke="#a9bc8b" stroke-width="1">
+  <path d="M565 190q-25-7-31-36 31 3 38 31z"/><path d="M586 184q-10-30 8-52 16 27-8 52z"/>
+  <path d="M597 199q7-30 40-37-8 31-40 37z"/><path d="M558 217q-31-1-44-28 30-3 44 28z"/>
+  <path d="M579 210q-24-18-19-44 26 11 19 44z"/><path d="M584 225q14-30 40-30-10 27-40 30z"/>
+</g>
+<!-- Notebook and mug -->
+<path d="M515 337l45-13 34 17-47 15z" fill="#526b58"/><path d="M515 337v5l32 18 47-15v-4l-47 15z" fill="#d2c5a3"/>
+<path d="M525 337l31-9m-22 14l31-9m-22 14l30-9" stroke="#a4b191" stroke-opacity=".6"/>
+<path d="M623 289v24q13 13 28-1v-23z" fill="url(#ceramic)"/><ellipse cx="637" cy="289" rx="14" ry="5" fill="#c9b58e"/>
+<path d="M651 294q17-1 12 11-3 6-13 5" stroke="#a58e69" stroke-width="5"/>
+</svg>

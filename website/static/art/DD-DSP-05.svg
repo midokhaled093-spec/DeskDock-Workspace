@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" role="img" aria-label="DD-DSP-05 product illustration">
+    <defs>
+      <linearGradient id="stage" x2=".85" y2="1"><stop stop-color="#e9ded6"/><stop offset="1" stop-color="#d0b8a8"/></linearGradient>
+      <linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#bb8b75"/><stop offset=".45" stop-color="#75574d"/><stop offset=".82" stop-color="#75574d"/><stop offset="1" stop-color="#bb8b75"/></linearGradient>
+      <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#75574d"/><stop offset=".55" stop-color="#34463f"/><stop offset="1" stop-color="#75574d"/></linearGradient>
+      <radialGradient id="glow"><stop stop-color="#fff" stop-opacity=".38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      <filter id="blur"><feGaussianBlur stdDeviation="13"/></filter>
+      <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1"/></pattern>
+    </defs>
+    <path fill="url(#stage)" d="M0 0h640v440H0z"/><path fill="url(#grid)" d="M0 0h640v440H0z"/>
+    <ellipse cx="260" cy="110" rx="280" ry="190" fill="url(#glow)"/>
+    <path d="M0 343q320-30 640-4v101H0z" fill="#d0b8a8" opacity=".45"/>
+    <ellipse cx="320" cy="345" rx="190" ry="23" fill="#263a33" opacity=".25" filter="url(#blur)"/>
+    <path d="M302 272h32l12 56 50 12q-76 20-147 0l47-15z" fill="url(#edge)"/>
+        <g transform="translate(0 4)"><path d="M132 109l354-29 13 13v185l-355 33-12-15z" fill="url(#edge)"/>
+        <path d="M132 106l354-29v189l-354 32z" fill="url(#body)"/>
+        <path d="M143 116l332-28v163l-332 30z" fill="#244e49"/>
+        <path d="M143 230q80-88 166-58 86 34 166-56v135l-332 30z" fill="#79a596"/>
+        <path d="M143 254q83-54 173-43 88 12 159-50v90l-332 30z" fill="#abc6a7"/>
+        <path d="M143 268q97-38 178-19 81 16 154-30v32l-332 30z" fill="#d8d3a6"/></g>
+    </svg>

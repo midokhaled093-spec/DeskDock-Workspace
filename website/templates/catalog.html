@@ -1,0 +1,82 @@
+{% if page == 'catalog' and featured %}
+<section class="future-hero">
+  <div class="hero-copy">
+    <div class="eyebrow hero-label"><span class="live-dot"></span> THE SPATIAL COLLECTION</div>
+    <h1>Work in the<br><em>next dimension.</em></h1>
+    <p>Build your future studio with connected technology, modern furniture and books that inspire.</p>
+    <div class="hero-actions">
+      <a class="primary-light" href="#collection">Explore the collection {{ icon('arrow', 19) }}</a>
+      <a class="hero-text-link" href="{{ url_for('workspace') }}">Design your space {{ icon('arrow', 17) }}</a>
+    </div>
+  </div>
+  <div class="scene-panel">
+    <div id="workspace-scene" class="workspace-scene" aria-label="Interactive 3D studio workspace"></div>
+    <div class="scene-caption"><span class="scene-indicator"></span> STUDIO 01 <span class="scene-hint">· Drag to orbit</span></div>
+    <div class="scene-controls" aria-label="Workspace appearance">
+      <button type="button" data-scene-color="violet" class="scene-swatch active" aria-label="Violet lighting" aria-pressed="true"></button>
+      <button type="button" data-scene-color="cyan" class="scene-swatch cyan" aria-label="Cyan lighting" aria-pressed="false"></button>
+      <button type="button" data-scene-color="amber" class="scene-swatch amber" aria-label="Amber lighting" aria-pressed="false"></button>
+      <button type="button" id="scene-reset" class="scene-reset">Reset</button>
+    </div>
+  </div>
+</section>
+<script type="module" src="{{ url_for('static', filename='future-scene.js') }}"></script>
+<section id="categories" class="section-block">
+  <div class="section-heading">
+    <div><div class="eyebrow">EXPLORE BY TYPE</div><h2>Shop by category</h2></div>
+    <div class="scroll-controls"><button type="button" data-scroll="-1" aria-label="Scroll categories left">‹</button>
+      <button type="button" data-scroll="1" aria-label="Scroll categories right">›</button></div>
+  </div>
+  <div class="category-rail">
+    {% for c in categories %}
+    <a class="category-tile" href="{{ url_for('show', page='catalog', category=c.id) }}#collection">
+      <span class="category-icon">{{ icon(c.icon, 29) }}</span>
+      <strong>{{ c.name }}</strong><small>{{ c.product_count }} {{ 'product' if c.product_count == 1 else 'products' }}</small>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+<section id="studio-picks" class="section-block">
+  <div class="section-heading"><div><div class="eyebrow">CURATED FOR YOU</div><h2>Studio picks</h2></div>
+    <a class="text-link" href="#collection">View all products {{ icon('arrow', 17) }}</a></div>
+  <div class="product-grid">{% for p in featured %}{{ card(p) }}{% endfor %}</div>
+</section>
+{% endif %}
+<section id="collection" class="section-block collection">
+  <div class="section-heading">
+    <div><div class="eyebrow">{{ 'YOUR COLLECTION' if page == 'favorites' else 'THE CATALOG' }}</div>
+    <h2>{{ 'Saved items' if page == 'favorites' else 'Explore the collection' }}</h2></div>
+    <span class="result-count">{{ result_count }} {{ 'product' if result_count == 1 else 'products' }}</span>
+  </div>
+  <form class="filter-bar" method="get" action="{{ url_for('show', page=page) }}">
+    <label class="filter-search">{{ icon('search', 19) }}<input name="q" value="{{ search }}" placeholder="Search products"></label>
+    <label class="filter-select"><span>Category</span><select name="category">
+      <option value="0">All categories</option>
+      {% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if category == c.id }}>{{ c.name }}</option>{% endfor %}
+    </select></label>
+    <label class="filter-select"><span>Brand</span><select name="brand">
+      <option value="0">All brands</option>
+      {% for b in brands %}<option value="{{ b.id }}" {{ 'selected' if brand == b.id }}>{{ b.name }}</option>{% endfor %}
+    </select></label>
+    <label class="filter-select"><span>Sort</span><select name="sort">
+      {% for key,label in [('recommended','Recommended'),('price-low','Price: low to high'),('price-high','Price: high to low'),('rating','Top rated')] %}
+      <option value="{{ key }}" {{ 'selected' if sort == key }}>{{ label }}</option>{% endfor %}
+    </select></label>
+    <label class="check-label"><input type="checkbox" name="available" value="1" {{ 'checked' if available }}> In stock</label>
+    <button class="button">Apply</button>
+  </form>
+  {% if search or category or brand or available or sort != 'recommended' %}
+    <a class="clear-filters" href="{{ url_for('show', page=page) }}#collection">Clear filters ×</a>
+  {% endif %}
+  <div class="product-grid">{% for p in products %}{{ card(p, page) }}
+    {% else %}<div class="empty-state">{{ icon('box', 36) }}<h3>No products found</h3><p>Try another search or clear your filters.</p>
+      <a class="button" href="{{ url_for('show', page=page) }}">Clear filters</a></div>
+    {% endfor %}</div>
+  {% if page_count > 1 %}
+  <nav class="pagination" aria-label="Catalog pages">
+    {% if page_number > 1 %}<a href="{{ catalog_link(p=page_number-1) }}#collection">‹ Previous</a>{% endif %}
+    <span>Page {{ page_number }} of {{ page_count }}</span>
+    {% if page_number < page_count %}<a href="{{ catalog_link(p=page_number+1) }}#collection">Next ›</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>

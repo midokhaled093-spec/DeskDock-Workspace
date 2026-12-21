@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Photo credits | DeskDock Future{% endblock %}
+{% block content %}
+<section class="section-block">
+  <div class="eyebrow">IMAGE LIBRARY</div><h1>Photo credits</h1>
+  <p class="muted">Catalog visuals are original studio renders. Selected products also include reference photographs. These photographs have been resized and converted to WebP. Follow each source and license link for details.</p>
+  <div class="credits-grid">
+  {% for p in credits %}
+    <article class="credit-item"><strong>{{ p.name }}</strong>
+      <span>{{ p.source_title }} · {{ p.creator }}</span>
+      <div><a href="{{ p.source_url }}" target="_blank" rel="noopener">Original source ↗</a> ·
+      <a href="{{ p.license_url }}" target="_blank" rel="noopener">{{ p.license_name }} ↗</a></div>
+    </article>
+  {% endfor %}
+  </div>
+</section>
+{% endblock %}

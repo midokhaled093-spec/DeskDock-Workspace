@@ -1,0 +1,53 @@
+{% macro icon(name, size=20) -%}
+<svg class="icon" width="{{ size }}" height="{{ size }}" aria-hidden="true"><use href="#i-{{ name }}"/></svg>
+{%- endmacro %}
+
+{% macro fields(back, id=none) -%}
+<input type="hidden" name="csrf" value="{{ csrf_token() }}">
+<input type="hidden" name="back" value="{{ back }}">
+{% if id is not none %}<input type="hidden" name="id" value="{{ id }}">{% endif %}
+{%- endmacro %}
+
+{% macro art(product) -%}
+<img class="product-art" src="{{ url_for('static', filename=product.photo_path if product.photo_path else 'art/' ~ (product.image_key or 'placeholder') ~ '.svg') }}"
+     alt="{{ product.name }} {{ 'photograph' if product.photo_path and product.photo_path.startswith('uploads/') else 'studio render' if product.photo_path else 'illustration' }}" loading="lazy" width="640" height="440">
+{%- endmacro %}
+
+{% macro save_button(product, back='catalog') -%}
+{% if me and me.role == 'customer' %}
+<form method="post" action="{{ url_for('action', action='favorite') }}" data-live="favorite">
+  {{ fields(back, product.id) }}
+  <button type="submit" class="icon-button save-button {{ 'is-saved' if product.id in saved_ids }}" 
+          aria-label="{{ 'Remove from saved items' if product.id in saved_ids else 'Save ' ~ product.name }}"
+          aria-pressed="{{ 'true' if product.id in saved_ids else 'false' }}">{{ icon('heart') }}</button>
+</form>
+{% else %}
+<a class="icon-button save-button" href="{{ url_for('show', page='login') }}" aria-label="Sign in to save items">{{ icon('heart') }}</a>
+{% endif %}
+{%- endmacro %}
+
+{% macro card(product, back='catalog') -%}
+<article class="product-card">
+  <div class="card-visual">
+    <a class="art-link" href="{{ url_for('product_detail', product_id=product.id) }}">{{ art(product) }}</a>
+    {% if product.featured %}<span class="card-tag">Studio pick</span>{% endif %}
+    {{ save_button(product, back) }}
+  </div>
+  <div class="card-content">
+    <div class="card-meta"><span>{{ product.category }}</span>{% if product.brand %}<span>{{ product.brand }}</span>{% endif %}</div>
+    <a class="card-title" href="{{ url_for('product_detail', product_id=product.id) }}">{{ product.name }}</a>
+    <div class="rating">{% if product.review_count %}<span class="star">★</span> <strong>{{ '%.1f'|format(product.rating) }}</strong> <span>({{ product.review_count }})</span>{% else %}<span>New to the collection</span>{% endif %}</div>
+    <div class="card-bottom">
+      <strong class="price">{{ product.price|money }}</strong>
+      {% if product.stock > 0 %}
+        {% if not me or me.role == 'customer' %}
+        <form method="post" action="{{ url_for('action', action='add-cart') }}" data-live="add">
+          {{ fields(back, product.id) }}<input type="hidden" name="quantity" value="1">
+          <button class="add-button" aria-label="Add {{ product.name }} to cart">{{ icon('plus', 19) }}</button>
+        </form>
+        {% endif %}
+      {% else %}<span class="stock-label">Sold out</span>{% endif %}
+    </div>
+  </div>
+</article>
+{%- endmacro %}

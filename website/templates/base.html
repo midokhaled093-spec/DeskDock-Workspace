@@ -1,0 +1,101 @@
+{% from 'macros.html' import icon, fields with context %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111326">
+  <title>{% block title %}DeskDock Future | Spatial market{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='mark.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='future.css') }}">
+  <script type="importmap">{"imports":{"three":"{{ url_for('static', filename='vendor/three.module.js') }}","three/addons/controls/OrbitControls.js":"{{ url_for('static', filename='vendor/OrbitControls.js') }}","three/addons/geometries/RoundedBoxGeometry.js":"{{ url_for('static', filename='vendor/RoundedBoxGeometry.js') }}"}}</script>
+  <script defer src="{{ url_for('static', filename='studio.js') }}"></script>
+</head>
+<body>
+{% include 'icons.html' %}
+<div class="utility-bar"><div class="shell utility-inner">
+  <span>DESKDOCK FUTURE <i></i> SPATIAL MARKET</span>
+  <span class="utility-message">{{ icon('truck', 15) }} Delivery across Egypt · Studio pickup in Alexandria</span>
+</div></div>
+<header class="site-header">
+  <div class="shell header-inner">
+    <a class="brand" href="{{ url_for('show', page='catalog') }}">
+      <img src="{{ url_for('static', filename='mark.svg') }}" alt="" width="43" height="43">
+      <span>DeskDock<small>FUTURE MARKET</small></span>
+    </a>
+    <nav class="desktop-nav" aria-label="Main navigation">
+      <a href="{{ url_for('show', page='catalog') }}#categories">Categories</a>
+      <a href="{{ url_for('show', page='catalog') }}#studio-picks">Studio picks</a>
+      <a href="{{ url_for('workspace') }}">Design a space</a>
+      <a href="{{ url_for('show', page='catalog') }}#collection">Shop all</a>
+    </nav>
+    <div class="header-actions">
+      <form class="header-search" action="{{ url_for('show', page='catalog') }}" method="get" role="search">
+        {{ icon('search', 19) }}<input name="q" aria-label="Search products" placeholder="Search the studio" value="{{ request.args.get('q','') }}">
+        <button class="search-submit" aria-label="Submit search">{{ icon('arrow', 16) }}</button>
+      </form>
+      {% if me and me.role == 'customer' %}
+        <a class="icon-button header-icon" href="{{ url_for('show', page='favorites') }}" aria-label="Saved items">{{ icon('heart') }}</a>
+      {% endif %}
+      {% if me %}
+        <details class="account-menu">
+          <summary class="icon-button header-icon" aria-label="Account menu">{{ icon('user') }}</summary>
+          <div class="dropdown">
+            <strong>{{ me.name }}</strong>
+            <a href="{{ url_for('show', page='profile') }}">Your profile</a>
+            {% if me.role == 'customer' %}<a href="{{ url_for('show', page='orders') }}">Order history</a>
+            {% else %}
+              {% for target,label in [('admin','Dashboard'),('inventory','Inventory'),('collections','Categories & brands'),('suppliers','Supplier orders'),('promos','Promos'),('reports','Reports'),('activity','Stock activity'),('manage-orders','Customer orders')] %}
+                <a href="{{ url_for('show', page=target) }}">{{ label }}</a>
+              {% endfor %}
+            {% endif %}
+            <form method="post" action="{{ url_for('action', action='logout') }}">{{ fields(page if page != 'product' else 'catalog') }}<button>Sign out</button></form>
+          </div>
+        </details>
+      {% else %}
+        <a class="icon-button header-icon" href="{{ url_for('show', page='login') }}" aria-label="Sign in">{{ icon('user') }}</a>
+      {% endif %}
+      <a class="cart-pill" href="{{ url_for('show', page='cart') }}" aria-label="Shopping cart">
+        {{ icon('cart', 21) }} <span class="cart-count">{{ cart_count }}</span>
+      </a>
+    </div>
+  </div>
+  <details class="mobile-nav"><summary>Explore store {{ icon('down', 16) }}</summary>
+    <nav><a href="{{ url_for('show', page='catalog') }}#categories">Categories</a>
+    <a href="{{ url_for('show', page='catalog') }}#studio-picks">Studio picks</a>
+    <a href="{{ url_for('workspace') }}">Design a space</a>
+    <a href="{{ url_for('show', page='catalog') }}#collection">Shop all</a>
+    {% if me and me.role == 'customer' %}<a href="{{ url_for('show', page='favorites') }}">Saved items</a>{% endif %}
+    </nav>
+    <form action="{{ url_for('show', page='catalog') }}" method="get"><input name="q" placeholder="Search products"><button>Search</button></form>
+  </details>
+</header>
+<main id="page-content" class="shell">
+  {% for category,message in get_flashed_messages(with_categories=true) %}
+    <div class="notice {{ 'notice-error' if category == 'error' }}">{{ message }}</div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="site-footer">
+  <div class="shell footer-inner">
+    <div><strong>DeskDock Future</strong><p>Technology, furniture and ideas for the modern studio.</p></div>
+    <div><a href="{{ url_for('show', page='catalog') }}#categories">Explore categories</a>
+      <a href="{{ url_for('show', page='catalog') }}#collection">Browse collection</a>
+      <a href="{{ url_for('photo_credits') }}">Photo credits</a></div>
+    <span>Workspace Market · EGP</span>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div class="drawer-overlay" id="cart-overlay" hidden>
+  <aside class="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="drawer-head"><div><div class="eyebrow">SHOPPING BAG</div><h2 id="drawer-title">Your cart</h2></div>
+      <button class="icon-button" id="close-drawer" aria-label="Close cart preview">×</button></div>
+    <div id="drawer-items"></div>
+    <div class="drawer-total"><span>Subtotal</span><strong id="drawer-subtotal"></strong></div>
+    <a class="button large full" href="{{ url_for('show', page='cart') }}">View cart {{ icon('arrow') }}</a>
+    <button class="link-button" id="continue-shopping">Continue shopping</button>
+  </aside>
+</div>
+</body>
+</html>

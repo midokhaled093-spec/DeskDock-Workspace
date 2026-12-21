@@ -1,0 +1,160 @@
+<div class="eyebrow">STORE MANAGEMENT</div>
+{% if page == 'admin' %}
+  <h1>Admin dashboard</h1>
+  <div class="stats">
+    {% for label, count in stats %}<div class="panel stat"><span>{{ label }}</span><strong>{{ count }}</strong></div>{% endfor %}
+  </div>
+  <section class="panel"><h2>Management</h2><div class="actions">
+    {% for target, label in [('inventory','Manage products'),('collections','Categories & brands'),('suppliers','Supplier orders'),('promos','Promo codes'),('reports','Reports'),('manage-orders','Customer orders'),('activity','Stock activity')] %}
+      <a class="button" href="{{ url_for('show', page=target) }}">{{ label }}</a>
+    {% endfor %}
+  </div></section>
+{% elif page == 'inventory' %}
+  <h1>Inventory</h1>
+  <section class="panel">
+    <h2>{{ 'Edit product' if edit else 'Add product' }}</h2>
+    <form class="fields" method="post" action="{{ url_for('action', action='product') }}">
+      {{ fields('inventory', edit.id if edit else 0) }}
+      <label>SKU<input name="sku" maxlength="30" value="{{ edit.sku if edit else '' }}" required></label>
+      <label>Name<input name="name" maxlength="120" value="{{ edit.name if edit else '' }}" required></label>
+      <label>Category<select name="category">
+        {% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if edit and edit.category_id == c.id }}>{{ c.name }}</option>{% endfor %}
+      </select></label>
+      <label>Brand<select name="brand"><option value="0">Unassigned</option>
+        {% for b in brands %}<option value="{{ b.id }}" {{ 'selected' if edit and edit.brand_id == b.id }}>{{ b.name }}</option>{% endfor %}
+      </select></label>
+      <label class="check-label"><input type="checkbox" name="featured" {{ 'checked' if edit and edit.featured }}> Studio pick</label>
+      {% if not edit %}
+        <label>Supplier<select name="supplier">{% for s in suppliers %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select></label>
+        <label>Opening stock<input type="number" name="stock" min="0" value="0" required></label>
+      {% endif %}
+      <label>Price (EGP)<input type="number" name="price" min=".01" step=".01" value="{{ edit.price if edit else '' }}" required></label>
+      <label>Reorder level<input type="number" name="level" min="0" value="{{ edit.reorder_level if edit else 5 }}" required></label>
+      <label class="wide">Description<textarea name="description">{{ edit.description if edit else '' }}</textarea></label>
+      <button>Save product</button>
+      {% if edit %}<a href="{{ url_for('show', page='inventory') }}">Cancel edit</a>{% endif %}
+    </form>
+  </section>
+  <section class="panel">
+    <h2>Product photos</h2>
+    {% if edit %}
+    <p class="muted">Replace the main image for {{ edit.name }} with a photo from your computer.</p>
+    <form class="fields" method="post" enctype="multipart/form-data" action="{{ url_for('action', action='photos') }}">
+      {{ fields('inventory', edit.id) }}
+      <label>Photo<input type="file" name="photos" accept="image/*" required></label>
+      <button>Save photo</button>
+    </form>
+    {% endif %}
+    <p class="muted">For a batch, name each image after its product SKU, such as DD-LIT-01.jpg. Select up to 100 files per batch.</p>
+    <form class="fields" method="post" enctype="multipart/form-data" action="{{ url_for('action', action='photos') }}">
+      {{ fields('inventory') }}
+      <label>Batch photos<input type="file" name="photos" accept="image/*" multiple required></label>
+      <button>Import photos</button>
+    </form>
+  </section>
+  <section class="panel">
+    <h2>Stock register</h2><div class="table-wrap"><table>
+      <thead><tr><th>Product</th><th>Supplier</th><th>Price</th><th>Stock</th><th></th></tr></thead>
+      <tbody>{% for p in products %}
+        <tr><td>{{ p.name }}</td><td>{{ p.supplier }}</td><td>{{ p.price|money }}</td>
+        <td><span class="badge {{ 'low' if p.stock <= p.reorder_level }}">{{ p.stock }} {{ '· Low' if p.stock <= p.reorder_level }}</span></td>
+        <td><a href="{{ url_for('show', page='inventory', edit=p.id) }}">Edit</a></td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+  </section>
+{% elif page == 'suppliers' %}
+  <h1>Supplier orders</h1>
+  <section class="panel"><h2>Reorder stock</h2>
+    <form class="fields" method="post" action="{{ url_for('action', action='reorder') }}">
+      {{ fields('suppliers') }}
+      <label>Product<select name="id">{% for p in products %}<option value="{{ p.id }}">{{ p.name }} · {{ p.supplier }}</option>{% endfor %}</select></label>
+      <label>Quantity<input type="number" min="1" name="quantity" required></label>
+      <label>Unit cost (EGP)<input type="number" min=".01" step=".01" name="cost" required></label>
+      <button>Create supplier order</button>
+    </form>
+  </section>
+  {% for o in orders %}
+    <section class="panel">
+      <div class="section-head"><h3>Delivery #{{ o.id }} · {{ o.supplier }}</h3><span class="badge">{{ o.status }}</span></div>
+      {% for i in o['items'] %}<p>{{ i.name }} × {{ i.quantity }} · {{ i.unit_cost|money }} per unit</p>{% endfor %}
+      {% if o.status == 'pending' %}
+        <form method="post" action="{{ url_for('action', action='receive') }}">
+          {{ fields('suppliers', o.id) }}<button>Confirm arrival</button>
+        </form>
+      {% endif %}
+    </section>
+  {% endfor %}
+{% elif page == 'promos' %}
+  <h1>Promo codes</h1>
+  <section class="panel"><h2>Create promo</h2>
+    <form class="fields" method="post" action="{{ url_for('action', action='promo') }}">
+      {{ fields('promos') }}
+      <label>Code<input name="code" maxlength="30" required></label>
+      <label>Percent off<input type="number" name="percent" min=".01" max="100" step=".01" required></label>
+      <label>Starts<input type="date" name="start" required></label>
+      <label>Ends<input type="date" name="end" required></label><button>Create code</button>
+    </form>
+  </section>
+  {% for p in promos %}
+    <section class="panel line">
+      <div><strong>{{ p.code }} · {{ p.percent_off }}%</strong>
+      <div class="muted">{{ p.starts_on }} to {{ p.ends_on }} · {{ 'Enabled' if p.active else 'Disabled' }}</div></div>
+      <form method="post" action="{{ url_for('action', action='toggle-promo') }}">
+        {{ fields('promos', p.id) }}<button class="quiet">{{ 'Disable' if p.active else 'Enable' }}</button>
+      </form>
+    </section>
+  {% endfor %}
+{% elif page == 'manage-orders' %}
+  <h1>Customer orders</h1>{% include 'order_list.html' %}
+{% elif page == 'collections' %}
+  <h1>Categories &amp; brands</h1>
+  <div class="report-grid">
+    <section class="panel"><h2>Add category</h2>
+      <form class="stack" method="post" action="{{ url_for('action', action='category') }}">
+        {{ fields('collections') }}
+        <label>Name<input name="name" maxlength="80" required></label>
+        <label>Description<input name="intro" maxlength="200"></label>
+        <label>Icon<select name="icon">{% for icon_name in icons %}<option value="{{ icon_name }}">{{ icon_name|title }}</option>{% endfor %}</select></label>
+        <button class="button">Create category</button>
+      </form>
+    </section>
+    <section class="panel"><h2>Add brand</h2>
+      <form class="stack" method="post" action="{{ url_for('action', action='brand') }}">
+        {{ fields('collections') }}<label>Name<input name="name" maxlength="80" required></label>
+        <button class="button">Create brand</button>
+      </form>
+    </section>
+  </div>
+  <div class="report-grid">
+    <section class="panel"><h2>Categories</h2>{% for c in categories %}<div class="item-row">{{ c.name }}</div>{% endfor %}</section>
+    <section class="panel"><h2>Brands</h2>{% for b in brands %}<div class="item-row">{{ b.name }}</div>{% endfor %}</section>
+  </div>
+{% elif page == 'activity' %}
+  <h1>Stock activity</h1>
+  <section class="panel"><div class="table-wrap"><table>
+    <thead><tr><th>Product</th><th>Change</th><th>Balance</th><th>Event</th><th>Time</th></tr></thead>
+    <tbody>{% for m in movements %}<tr><td>{{ m.name }}</td><td>{{ '%+d'|format(m.delta) }}</td>
+      <td>{{ m.balance }}</td><td>{{ m.event_type|replace('_',' ') }}</td><td>{{ m.created_at }}</td></tr>
+      {% else %}<tr><td colspan="5">No stock movements yet.</td></tr>{% endfor %}</tbody>
+  </table></div></section>
+{% elif page == 'reports' %}
+  <h1>Reports</h1>
+  <div class="stats">
+    <div class="panel stat"><span>Net order value</span><strong>{{ sales.net|money }}</strong></div>
+    <div class="panel stat"><span>Orders</span><strong>{{ sales.n }}</strong></div>
+  </div>
+  <div class="report-grid">
+    <section class="panel"><h2>Top customers</h2>
+      {% for r in top %}<div class="item-row"><span>{{ r.name }} · {{ r.orders_count }} orders</span><strong>{{ r.spend|money }}</strong></div>{% endfor %}
+    </section>
+    <section class="panel"><h2>Best sellers</h2>
+      {% for r in best %}<div class="item-row"><span>{{ r.name }}</span><strong>{{ r.units }} units</strong></div>{% endfor %}
+    </section>
+    <section class="panel"><h2>Pending supplier orders</h2>
+      {% for r in pending %}<div class="item-row">#{{ r.id }} · {{ r.name }}</div>{% else %}<p>None pending.</p>{% endfor %}
+    </section>
+    <section class="panel"><h2>Promo usage</h2>
+      {% for r in usage %}<div class="item-row"><span>{{ r.code }} · {{ r.uses_count }} uses</span><strong>{{ r.discount|money }}</strong></div>{% endfor %}
+    </section>
+  </div>
+{% endif %}

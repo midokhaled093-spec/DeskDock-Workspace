@@ -1,0 +1,88 @@
+{% if page == 'orders' %}
+  <div class="page-heading"><div class="eyebrow">YOUR ACCOUNT</div><h1>Order history</h1><p>Track your purchases and delivery progress.</p></div>
+  {% include 'order_list.html' %}
+{% elif page == 'cart' %}
+  <div class="page-heading"><div class="eyebrow">SHOPPING BAG</div><h1>Your cart</h1>
+    <p>{{ items|length }} {{ 'product' if items|length == 1 else 'products' }} in your selection.</p></div>
+  {% if items %}
+  <div class="commerce-layout">
+    <section class="cart-list">
+      {% for i in items %}
+      <article class="cart-line">
+        <a class="cart-image" href="{{ url_for('product_detail', product_id=i.id) }}">{{ art(i) }}</a>
+        <div class="cart-info"><a class="cart-name" href="{{ url_for('product_detail', product_id=i.id) }}">{{ i.name }}</a>
+          <span class="muted">{{ i.price|money }} each</span>
+          <form class="cart-edit" method="post" action="{{ url_for('action', action='update-cart') }}" data-live="refresh">
+            {{ fields('cart', i.id) }}
+            <div class="quantity-control"><button type="button" data-step="-1" aria-label="Decrease quantity">−</button>
+              <input name="quantity" type="number" min="1" max="{{ i.stock }}" value="{{ i.quantity }}" aria-label="Quantity">
+              <button type="button" data-step="1" aria-label="Increase quantity">+</button></div>
+            <button class="link-button" type="submit">Update</button>
+            <button class="link-button remove" name="remove" value="1" formnovalidate>Remove</button>
+          </form>
+        </div>
+        <strong class="line-price">{{ (i.price * i.quantity)|money }}</strong>
+      </article>
+      {% endfor %}
+      <a class="text-link" href="{{ url_for('show', page='catalog') }}">← Continue shopping</a>
+    </section>
+    {% include 'summary.html' %}
+  </div>
+  {% else %}
+  <div class="empty-state">{{ icon('cart', 42) }}<h2>Your cart is empty</h2><p>Explore the collection to find your next workspace upgrade.</p>
+    <a class="button" href="{{ url_for('show', page='catalog') }}">Explore products {{ icon('arrow') }}</a></div>
+  {% endif %}
+  {% if suggestions %}<section class="section-block"><div class="section-heading"><div><div class="eyebrow">COMPLETE YOUR SETUP</div><h2>More to explore</h2></div></div>
+    <div class="product-grid">{% for p in suggestions %}{{ card(p) }}{% endfor %}</div></section>{% endif %}
+{% else %}
+  <div class="page-heading"><div class="eyebrow">ORDER DETAILS</div><h1>Checkout</h1>
+    <p>Complete your delivery details and review your order.</p></div>
+  {% if items %}
+  <div class="commerce-layout">
+    <form class="checkout-form" method="post" action="{{ url_for('action', action='checkout') }}" data-checkout>
+      {{ fields('checkout') }}
+      <div class="step-indicator" aria-label="Checkout progress">
+        <span class="active" data-step-label="0">01 <b>Details</b></span>
+        <span data-step-label="1">02 <b>Delivery</b></span>
+        <span data-step-label="2">03 <b>Review</b></span>
+      </div>
+      <section class="checkout-step panel" data-checkout-step="0">
+        <h2>Contact &amp; address</h2><p class="muted">Where should we send your order?</p>
+        <div class="form-grid">
+          <label>Full name<input value="{{ me.name }}" readonly></label>
+          <label>Email<input value="{{ me.email }}" readonly></label>
+          <label class="span-2">Street address<textarea name="address" maxlength="300" required>{{ me.address }}</textarea></label>
+          <label>City<input name="city" placeholder="e.g. Alexandria" maxlength="100" required></label>
+          <label>Postal code <small>optional</small><input name="postal" maxlength="20"></label>
+          <label class="span-2">Phone number<input type="tel" name="phone" maxlength="30" required></label>
+        </div>
+        <button type="button" class="button next-step">Delivery options {{ icon('arrow') }}</button>
+      </section>
+      <section class="checkout-step panel" data-checkout-step="1">
+        <h2>Delivery &amp; payment</h2><p class="muted">Choose a delivery option.</p>
+        <div class="delivery-options">
+          {% for key,opt in delivery_options.items() %}
+          <label class="choice-card"><input type="radio" name="delivery" value="{{ key }}" data-fee="{{ opt.fee }}" {{ 'checked' if key == 'standard' }}>
+            <span><strong>{{ opt.label }}</strong><small>{{ opt.time }}</small></span><b>{{ opt.fee|money }}</b></label>
+          {% endfor %}
+        </div>
+        <h3>Payment method</h3>
+        <div class="delivery-options">
+          <label class="choice-card"><input type="radio" name="payment" value="cash_on_delivery" checked><span><strong>Cash on delivery</strong></span></label>
+          <label class="choice-card"><input type="radio" name="payment" value="demo_card"><span><strong>Demo card payment</strong><small>Simulated payment</small></span></label>
+        </div>
+        <div class="step-actions"><button type="button" class="button secondary prev-step">Back</button>
+          <button type="button" class="button next-step">Review order {{ icon('arrow') }}</button></div>
+      </section>
+      <section class="checkout-step panel" data-checkout-step="2">
+        <h2>Review your order</h2><p class="muted">Confirm the details before placing your order.</p>
+        <div class="review-details" data-review-details></div>
+        <div class="review-items">{% for i in items %}<div><span>{{ i.name }} × {{ i.quantity }}</span><strong>{{ (i.price * i.quantity)|money }}</strong></div>{% endfor %}</div>
+        <div class="step-actions"><button type="button" class="button secondary prev-step">Back</button>
+          <button class="button large" type="submit">Place order {{ icon('arrow') }}</button></div>
+      </section>
+    </form>
+    {% include 'summary.html' %}
+  </div>
+  {% else %}<div class="empty-state"><h2>Your cart is empty</h2><a class="button" href="{{ url_for('show', page='catalog') }}">Browse products</a></div>{% endif %}
+{% endif %}

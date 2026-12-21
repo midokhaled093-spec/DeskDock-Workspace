@@ -1,0 +1,37 @@
+{% if page in ['login', 'register'] %}
+<section class="auth-layout">
+  <div class="auth-aside">
+    <div class="eyebrow">DESKDOCK FUTURE</div>
+    <h1>Your workspace,<br><em>considered.</em></h1>
+    <p>Save your favorite pieces, track orders and make your next workspace upgrade.</p>
+    <img src="{{ url_for('static', filename='workspace-preview.webp') }}" alt="" width="675" height="445">
+  </div>
+  <div class="auth-form">
+    <div class="eyebrow">YOUR ACCOUNT</div>
+    <h2>{{ 'Create an account' if page == 'register' else 'Welcome back' }}</h2>
+    <p class="muted">{{ 'Join the Future Market to save your details.' if page == 'register' else 'Sign in to your DeskDock account.' }}</p>
+    <form class="stack" method="post" action="{{ url_for('action', action=page) }}">
+      {{ fields(page) }}
+      {% if page == 'register' %}<label>Name<input name="name" autocomplete="name" maxlength="100" required></label>{% endif %}
+      <label>Email<input type="email" name="email" autocomplete="email" required></label>
+      <label>Password<input type="password" name="password" autocomplete="{{ 'new-password' if page == 'register' else 'current-password' }}"
+        {{ 'minlength=8' if page == 'register' }} required></label>
+      <button class="button large full">{{ 'Create account' if page == 'register' else 'Sign in' }} {{ icon('arrow') }}</button>
+    </form>
+    <p class="auth-switch">{{ 'Already a member?' if page == 'register' else 'New to DeskDock?' }}
+      <a href="{{ url_for('show', page='login' if page == 'register' else 'register') }}">{{ 'Sign in' if page == 'register' else 'Create an account' }}</a></p>
+  </div>
+</section>
+{% else %}
+<div class="page-heading"><div class="eyebrow">YOUR ACCOUNT</div><h1>Profile</h1><p>Manage your account information.</p></div>
+<section class="panel profile-panel">
+  <div class="profile-heading"><span class="profile-initial">{{ me.name[0]|upper }}</span>
+    <div><strong>{{ me.name }}</strong><div class="muted">{{ me.email }} · {{ me.role|title }}</div></div></div>
+  <form class="stack" method="post" action="{{ url_for('action', action='profile') }}">
+    {{ fields('profile') }}
+    <label>Name<input name="name" value="{{ me.name }}" maxlength="100" required></label>
+    <label>Address<textarea name="address" maxlength="300">{{ me.address }}</textarea></label>
+    <button class="button">Save profile</button>
+  </form>
+</section>
+{% endif %}

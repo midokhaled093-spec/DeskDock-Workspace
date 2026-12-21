@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, fields, art, card, save_button with context %}
+{% block content %}
+  {% if page in ['catalog','favorites'] %}{% include 'catalog.html' %}
+  {% elif page in ['login','register','profile'] %}{% include 'account.html' %}
+  {% elif page in ['cart','checkout','orders'] %}{% include 'shopping.html' %}
+  {% else %}{% include 'admin.html' %}{% endif %}
+{% endblock %}
